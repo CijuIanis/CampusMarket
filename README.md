@@ -39,7 +39,3 @@ Board Trello: https://trello.com/b/a2aYakgK/campusmarket
    dotnet ef database update
    dotnet run
    ```
-
-## Structura branch-urilor
-
-Vezi [CONTRIBUTING.md](CONTRIBUTING.md).
