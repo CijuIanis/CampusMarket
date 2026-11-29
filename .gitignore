@@ -1,0 +1,66 @@
+# ===== Build =====
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+publish/
+*.nupkg
+*.snupkg
+
+# ===== Visual Studio / Rider / VS Code =====
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+_ReSharper*/
+*.DotSettings.user
+
+# ===== Teste / coverage =====
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*/
+*.coverage
+*.coveragexml
+
+# ===== NuGet =====
+packages/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# ===== Secrete și configurări locale =====
+# Cheia API pentru AI și connection string-urile reale stau în user-secrets, nu în Git.
+appsettings.Development.json
+appsettings.Local.json
+*.env
+.env*
+secrets.json
+
+# ===== Baza de date locală =====
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.db-shm
+*.db-wal
+
+# ===== Fișiere încărcate de utilizatori (storage local) =====
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+# ===== Sistem de operare =====
+.DS_Store
+Thumbs.db
+Desktop.ini
