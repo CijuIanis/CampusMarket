@@ -1,0 +1,90 @@
+﻿@model IEnumerable<CampusMarket.Models.SellerRequest>
+@using CampusMarket.Models
+
+@{
+    ViewData["Title"] = "Cerere rol vânzător";
+    bool canSubmit = ViewBag.CanSubmitRequest == true;
+    bool isAlreadySeller = ViewBag.IsAlreadySeller == true;
+    bool hasPendingRequest = ViewBag.HasPendingRequest == true;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Cerere pentru rolul de vânzător</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (isAlreadySeller)
+    {
+        <div class="alert alert-info">
+            Ai deja rolul de <strong>Vânzător</strong> activ în platformă.
+        </div>
+    }
+    else if (hasPendingRequest)
+    {
+        <div class="alert alert-warning">
+            Ai deja o cerere în starea <strong>„În așteptare”</strong>. Nu poți trimite o altă cerere până când administratorul o procesează.
+        </div>
+    }
+    else if (canSubmit)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Trimite o cerere nouă</h5>
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Mesaj / motivație (opțional)</label>
+                        <textarea name="message" id="message" rows="3" class="form-control"
+                                  placeholder="Ex: Doresc să vând manuale, cărți și accesorii de birou..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Trimite cererea</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <h4>Istoricul cererilor mele</h4>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Nu ai trimis încă nicio cerere.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Data trimiterii</th>
+                    <th>Mesaj</th>
+                    <th>Stare</th>
+                    <th>Observații admin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.Status switch
+                    {
+                        SellerRequestStatuses.Approved => "bg-success",
+                        SellerRequestStatuses.Rejected => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Message) ? "-" : item.Message)</td>
+                        <td><span class="badge @badgeClass">@item.Status</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(item.AdminNote) ? "-" : item.AdminNote)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

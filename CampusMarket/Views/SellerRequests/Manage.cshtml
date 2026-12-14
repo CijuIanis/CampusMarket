@@ -1,0 +1,75 @@
+﻿@model IEnumerable<CampusMarket.Models.SellerRequest>
+@using CampusMarket.Models
+
+@{
+    ViewData["Title"] = "Gestionare cereri vânzători";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Cereri pentru rolul de vânzător (Admin)</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Nu există cereri înregistrate.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Utilizator</th>
+                    <th>Mesaj</th>
+                    <th>Data cererii</th>
+                    <th>Stare</th>
+                    <th>Acțiuni</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.Status switch
+                    {
+                        SellerRequestStatuses.Approved => "bg-success",
+                        SellerRequestStatuses.Rejected => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td>@(item.User?.Email ?? item.UserId)</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Message) ? "-" : item.Message)</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><span class="badge @badgeClass">@item.Status</span></td>
+                        <td>
+                            @if (item.Status == SellerRequestStatuses.Pending)
+                            {
+                                <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-flex flex-column gap-2">
+                                    <input type="text" name="adminNote" class="form-control form-control-sm"
+                                           maxlength="300" placeholder="Observație (opțional)" />
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-sm btn-success">Aprobă</button>
+                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                asp-action="Reject" asp-route-id="@item.Id">Respinge</button>
+                                    </div>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Procesată</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
