@@ -31,8 +31,12 @@
                                     <a class="nav-link text-dark" asp-controller="SellerRequests" asp-action="Index">Devino vânzător</a>
                                 </li>
                             }
+
                             @if (User.IsInRole(SeedData.RoleAdmin))
                             {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Categories" asp-action="Index">Categorii</a>
+                                </li>
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="SellerRequests" asp-action="Manage">Cereri vânzători</a>
                                 </li>
