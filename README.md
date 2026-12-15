@@ -13,29 +13,3 @@ Proiect pentru disciplina *Dezvoltarea Aplicațiilor Web utilizând ASP.NET Core
 
 Board Trello: https://trello.com/b/a2aYakgK/campusmarket
 
-## Tehnologii
-
-- ASP.NET Core MVC 10, C#
-- Entity Framework Core 10
-- ASP.NET Core Identity
-- SQL Server
-- Razor views, Bootstrap
-- Stocare locală pentru imagini (`wwwroot/uploads`)
-
-## Rulare locală
-
-1. Instalează .NET 10 SDK și SQL Server (sau LocalDB).
-2. Clonează repo-ul:
-   ```bash
-   git clone <URL-repo>
-   cd CampusMarket
-   ```
-3. Setează connection string-ul în user-secrets (nu în `appsettings.json`):
-   ```bash
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\\mssqllocaldb;Database=CampusMarket;Trusted_Connection=True;TrustServerCertificate=True"
-   ```
-4. Aplică migrările și pornește aplicația:
-   ```bash
-   dotnet ef database update
-   dotnet run
-   ```
