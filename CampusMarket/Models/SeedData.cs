@@ -18,7 +18,6 @@ public static class SeedData
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        // 1. Creăm rolurile dacă nu există deja
         string[] roles = { RoleAdmin, RoleSeller, RoleUser };
 
         foreach (var role in roles)
@@ -29,7 +28,6 @@ public static class SeedData
             }
         }
 
-        // 2. Creăm utilizatorii inițiali dacă nu există deja
         await EnsureUserAsync(
             userManager,
             email: "admin@campusmarket.ro",
@@ -51,7 +49,7 @@ public static class SeedData
             fullName: "Student Test",
             role: RoleUser);
 
-        // 3. Creăm categoriile inițiale dacă nu există deja
+    
         await EnsureCategoriesAsync(context);
     }
 

@@ -1,0 +1,108 @@
+﻿@model IEnumerable<CampusMarket.Controllers.UsersController.UserManagementItem>
+@using CampusMarket.Models
+
+@{
+    ViewData["Title"] = "Gestionare utilizatori";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Gestionare utilizatori (Admin)</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Nume</th>
+                <th>Roluri</th>
+                <th>Stare cont</th>
+                <th>Acțiuni</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@(string.IsNullOrWhiteSpace(user.FullName) ? "-" : user.FullName)</td>
+                    <td>
+                        @if (user.Roles.Any())
+                        {
+                            @foreach (var role in user.Roles)
+                            {
+                                <span class="badge bg-secondary me-1">@role</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">Fără rol</span>
+                        }
+                    </td>
+                    <td>
+                        @if (user.IsActive)
+                        {
+                            <span class="badge bg-success">Activ</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Dezactivat</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            @if (!user.IsAdmin)
+                            {
+                                <form asp-action="ToggleSellerRole" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    @if (user.IsSeller)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                                            Revocă rol Vânzător
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            Acordă rol Vânzător
+                                        </button>
+                                    }
+                                </form>
+
+                                <form asp-action="ToggleActive" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    @if (user.IsActive)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Dezactivează cont
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            Activează cont
+                                        </button>
+                                    }
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Cont Admin</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
