@@ -10,7 +10,16 @@
         <h2>Anunțuri</h2>
         @if (User.Identity != null && User.Identity.IsAuthenticated)
         {
-            <a asp-action="Create" class="btn btn-primary">Propune anunț</a>
+            if (User.IsInRole(SeedData.RoleSeller) || User.IsInRole(SeedData.RoleAdmin))
+            {
+                <a asp-action="Create" class="btn btn-primary">Propune anunț</a>
+            }
+            else
+            {
+                <a asp-controller="SellerRequests" asp-action="Index" class="btn btn-outline-primary">
+                    Cere rol de vânzător
+                </a>
+            }
         }
     </div>
 

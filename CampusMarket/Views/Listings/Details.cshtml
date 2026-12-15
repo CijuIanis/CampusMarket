@@ -131,6 +131,13 @@
             </div>
         </form>
     }
+    else
+    {
+        <div class="alert alert-light border mb-4">
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Autentifică-te</a>
+            pentru a lăsa un review.
+        </div>
+    }
 
     @if (!Model.Reviews.Any())
     {

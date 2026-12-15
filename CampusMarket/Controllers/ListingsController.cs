@@ -94,7 +94,7 @@ public class ListingsController : Controller
         return View(listing);
     }
 
-    [Authorize]
+    [Authorize(Roles = $"{SeedData.RoleSeller},{SeedData.RoleAdmin}")]
     public async Task<IActionResult> Create()
     {
         await PopulateDropdownsAsync();
@@ -103,7 +103,7 @@ public class ListingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize]
+    [Authorize(Roles = $"{SeedData.RoleSeller},{SeedData.RoleAdmin}")]
     public async Task<IActionResult> Create(Listing listing, IFormFile? imageFile)
     {
         var currentUserId = _userManager.GetUserId(User);

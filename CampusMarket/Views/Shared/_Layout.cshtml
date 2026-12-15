@@ -68,10 +68,13 @@
                             @if (User.IsInRole(SeedData.RoleAdmin))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Categories" asp-action="Index">Categorii</a>
+                                    <a class="nav-link text-dark" asp-controller="Categories" asp-action="Index">Admin Categorii</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link text-dark" asp-controller="SellerRequests" asp-action="Manage">Cereri vânzători</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Users" asp-action="Index">Utilizatori</a>
                                 </li>
                             }
                         }
