@@ -11,4 +11,5 @@ public class Category
     [Display(Name = "Nume categorie")]
     public string Name { get; set; } = string.Empty;
 
+    public virtual ICollection<Listing> Listings { get; set; } = new List<Listing>();
 }

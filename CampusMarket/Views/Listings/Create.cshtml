@@ -1,0 +1,67 @@
+﻿@model CampusMarket.Models.Listing
+
+@{
+    ViewData["Title"] = "Adaugă anunț";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Adaugă anunț nou</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="Stock" class="form-label"></label>
+                <input asp-for="Stock" class="form-control" type="number" />
+                <span asp-validation-for="Stock" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="Condition" class="form-label"></label>
+                <select asp-for="Condition" asp-items="ViewBag.Conditions" class="form-select"></select>
+                <span asp-validation-for="Condition" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">-- Alege categoria --</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label for="imageFile" class="form-label">Imagine produs</label>
+            <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" />
+            <span asp-validation-for="ImagePath" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Salvează anunțul</button>
+        <a asp-action="Index" class="btn btn-secondary">Înapoi</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
