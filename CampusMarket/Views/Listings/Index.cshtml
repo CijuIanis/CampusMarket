@@ -29,15 +29,32 @@
     }
 
     <form asp-action="Index" method="get" class="row g-2 mb-4">
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Caută după titlu..." />
+        </div>
+        <div class="col-md-2">
             <select name="categoryId" asp-items="ViewBag.Categories" class="form-select">
                 <option value="">Toate categoriile</option>
             </select>
         </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-outline-primary">Filtrează</button>
+        <div class="col-md-2">
+            <select name="condition" asp-items="ViewBag.Conditions" class="form-select">
+                <option value="">Orice stare</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sortOrder" asp-items="ViewBag.SortOptions" class="form-select"></select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Caută</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Resetează</a>
         </div>
     </form>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Nu am găsit anunțuri care să corespundă căutării.</p>
+    }
 
     <div class="row g-3">
         @foreach (var item in Model)

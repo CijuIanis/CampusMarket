@@ -24,7 +24,7 @@ public class ListingsController : Controller
         _environment = environment;
     }
 
-    public async Task<IActionResult> Index(int? categoryId)
+    public async Task<IActionResult> Index(string? search, int? categoryId, string? condition, string? sortOrder)
     {
         var currentUserId = _userManager.GetUserId(User);
         var isAdmin = User.IsInRole(SeedData.RoleAdmin);
@@ -34,7 +34,6 @@ public class ListingsController : Controller
             .Include(l => l.Seller)
             .AsQueryable();
 
-      
         if (!isAdmin)
         {
             if (!string.IsNullOrEmpty(currentUserId))
@@ -47,10 +46,30 @@ public class ListingsController : Controller
             }
         }
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            search = search.Trim();
+            query = query.Where(l => l.Title.Contains(search));
+        }
+
         if (categoryId.HasValue)
         {
             query = query.Where(l => l.CategoryId == categoryId.Value);
         }
+
+        if (!string.IsNullOrEmpty(condition) && ProductCondition.All.Contains(condition))
+        {
+            query = query.Where(l => l.Condition == condition);
+        }
+
+        query = sortOrder switch
+        {
+            "price_asc" => query.OrderBy(l => l.Price).ThenByDescending(l => l.CreatedAt),
+            "price_desc" => query.OrderByDescending(l => l.Price).ThenByDescending(l => l.CreatedAt),
+            "rating_asc" => query.OrderBy(l => l.AverageRating).ThenByDescending(l => l.CreatedAt),
+            "rating_desc" => query.OrderByDescending(l => l.AverageRating).ThenByDescending(l => l.CreatedAt),
+            _ => query.OrderByDescending(l => l.CreatedAt)
+        };
 
         ViewBag.Categories = new SelectList(
             await _context.Categories.OrderBy(c => c.Name).ToListAsync(),
@@ -58,12 +77,21 @@ public class ListingsController : Controller
             "Name",
             categoryId);
 
+        ViewBag.Conditions = new SelectList(ProductCondition.All, condition);
+
+        ViewBag.SortOptions = new SelectList(new List<SelectListItem>
+    {
+        new SelectListItem("Cele mai noi", ""),
+        new SelectListItem("Preț crescător", "price_asc"),
+        new SelectListItem("Preț descrescător", "price_desc"),
+        new SelectListItem("Rating crescător", "rating_asc"),
+        new SelectListItem("Rating descrescător", "rating_desc")
+    }, "Value", "Text", sortOrder);
+
+        ViewBag.Search = search;
         ViewBag.SelectedCategoryId = categoryId;
 
-        var listings = await query
-            .OrderByDescending(l => l.CreatedAt)
-            .ToListAsync();
-
+        var listings = await query.ToListAsync();
         return View(listings);
     }
 
