@@ -1,4 +1,13 @@
 ﻿@using CampusMarket.Models
+@using CampusMarket.Data
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext DbContext
+
+@{
+    var menuCategories = await DbContext.Categories
+        .OrderBy(c => c.Name)
+        .ToListAsync();
+}
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -22,7 +31,31 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Acasă</a>
                         </li>
-
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Listings" asp-action="Index">Anunțuri</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" id="categoriesDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                Categorii
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="categoriesDropdown">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Listings" asp-action="Index">Toate categoriile</a>
+                                </li>
+                                @if (menuCategories.Any())
+                                {
+                                    <li><hr class="dropdown-divider" /></li>
+                                    @foreach (var cat in menuCategories)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Listings" asp-action="Index"
+                                               asp-route-categoryId="@cat.Id">@cat.Name</a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             @if (!User.IsInRole(SeedData.RoleSeller) && !User.IsInRole(SeedData.RoleAdmin))
