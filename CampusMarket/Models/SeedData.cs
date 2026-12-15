@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using CampusMarket.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Models;
 
-public class SeedData
+public static class SeedData
 {
     public const string RoleAdmin = "Admin";
     public const string RoleSeller = "Seller";
@@ -10,19 +12,24 @@ public class SeedData
 
     public static async Task Initialize(IServiceProvider serviceProvider)
     {
+        using var context = new ApplicationDbContext(
+            serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>());
+
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
+        // 1. Creăm rolurile dacă nu există deja
         string[] roles = { RoleAdmin, RoleSeller, RoleUser };
 
         foreach (var role in roles)
         {
-            if(!await roleManager.RoleExistsAsync(role))
+            if (!await roleManager.RoleExistsAsync(role))
             {
                 await roleManager.CreateAsync(new IdentityRole(role));
             }
         }
 
+        // 2. Creăm utilizatorii inițiali dacă nu există deja
         await EnsureUserAsync(
             userManager,
             email: "admin@campusmarket.ro",
@@ -44,6 +51,8 @@ public class SeedData
             fullName: "Student Test",
             role: RoleUser);
 
+        // 3. Creăm categoriile inițiale dacă nu există deja
+        await EnsureCategoriesAsync(context);
     }
 
     private static async Task EnsureUserAsync(
@@ -65,7 +74,6 @@ public class SeedData
             Email = email,
             FullName = fullName,
             EmailConfirmed = true
-
         };
 
         var result = await userManager.CreateAsync(user, password);
@@ -73,5 +81,28 @@ public class SeedData
         {
             await userManager.AddToRoleAsync(user, role);
         }
+    }
+
+    private static async Task EnsureCategoriesAsync(ApplicationDbContext context)
+    {
+        string[] defaultCategories =
+        {
+            "Manuale și cursuri",
+            "Electronice",
+            "Mobilier de cămin"
+        };
+
+        foreach (var categoryName in defaultCategories)
+        {
+            bool exists = await context.Categories
+                .AnyAsync(c => c.Name.ToLower() == categoryName.ToLower());
+
+            if (!exists)
+            {
+                context.Categories.Add(new Category { Name = categoryName });
+            }
+        }
+
+        await context.SaveChangesAsync();
     }
 }
