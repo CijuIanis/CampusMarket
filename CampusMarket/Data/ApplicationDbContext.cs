@@ -15,6 +15,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Category> Categories { get; set; }
     public DbSet<Listing> Listings { get; set; }
     public DbSet<Review> Reviews { get; set; }
+    public DbSet<CartItem> CartItems { get; set; }
+    public DbSet<Favorite> Favorites { get; set; }
+    public DbSet<Reservation> Reservations { get; set; }
+    public DbSet<ReservationItem> ReservationItems { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -46,6 +50,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         .WithMany()
         .HasForeignKey(r => r.UserId)
         .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<CartItem>()
+        .HasIndex(c => new { c.UserId, c.ListingId })
+        .IsUnique();
+
+        builder.Entity<Favorite>()
+            .HasIndex(f => new { f.UserId, f.ListingId })
+            .IsUnique();
 
     }
 }
