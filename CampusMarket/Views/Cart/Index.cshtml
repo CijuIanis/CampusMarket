@@ -67,5 +67,8 @@
         </table>
 
         <p class="fs-5"><strong>Total:</strong> @total.ToString("0.00") RON</p>
+        <form asp-controller="Reservations" asp-action="Create" method="post">
+            <button type="submit" class="btn btn-success">Plasează rezervarea</button>
+        </form>
     }
 </div>

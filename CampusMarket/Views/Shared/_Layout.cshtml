@@ -61,7 +61,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">Coșul meu</a>
                             </li>
-
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Reservations" asp-action="Index">Rezervările mele</a>
+                            </li>
                             @if (!User.IsInRole(SeedData.RoleSeller) && !User.IsInRole(SeedData.RoleAdmin))
                             {
                                 <li class="nav-item">
