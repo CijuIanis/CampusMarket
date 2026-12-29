@@ -50,11 +50,13 @@
                     <p>@Model.Description</p>
                     @if (Model.Status == ListingStatus.Approved)
                     {
-                        <div class="my-3">
+                        <div class="my-3 d-flex gap-2 align-items-center">
                             @if (User.Identity == null || !User.Identity.IsAuthenticated)
                             {
                                 <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path"
                                    class="btn btn-primary btn-sm">Adaugă în coș</a>
+                                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path"
+                                   class="btn btn-outline-danger btn-sm">Adaugă la favorite</a>
                             }
                             else if (Model.SellerId != currentUserId)
                             {
@@ -69,6 +71,10 @@
                                 {
                                     <span class="text-danger">Produsul nu mai este disponibil.</span>
                                 }
+                                <form asp-controller="Favorites" asp-action="Add" method="post" class="d-inline">
+                                    <input type="hidden" name="listingId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Adaugă la favorite</button>
+                                </form>
                             }
                         </div>
                     }
