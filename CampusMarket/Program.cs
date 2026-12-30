@@ -1,6 +1,7 @@
 using CampusMarket.Data;
 using CampusMarket.Models;
 using Microsoft.AspNetCore.Identity;
+using CampusMarket.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,7 +28,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
-
+builder.Services.AddHttpClient<ProductAssistantService>();
 var app = builder.Build();
 
 

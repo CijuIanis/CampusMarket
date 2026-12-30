@@ -232,6 +232,37 @@ namespace CampusMarket.Data.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("CampusMarket.Models.ListingFaq", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("ListingFaqs");
+                });
+
             modelBuilder.Entity("CampusMarket.Models.Reservation", b =>
                 {
                     b.Property<int>("Id")
@@ -547,6 +578,17 @@ namespace CampusMarket.Data.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Seller");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.ListingFaq", b =>
+                {
+                    b.HasOne("CampusMarket.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Reservation", b =>

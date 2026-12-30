@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using CampusMarket.Services;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace CampusMarket.Controllers;
 
@@ -13,15 +15,18 @@ public class ListingsController : Controller
     private readonly ApplicationDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _environment;
+    private readonly ProductAssistantService _assistantService;
 
     public ListingsController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        ProductAssistantService assistantService)
     {
         _context = context;
         _userManager = userManager;
         _environment = environment;
+        _assistantService = assistantService;
     }
 
     public async Task<IActionResult> Index(string? search, int? categoryId, string? condition, string? sortOrder)
@@ -119,6 +124,12 @@ public class ListingsController : Controller
         }
 
         ViewBag.CurrentUserId = currentUserId;
+        ViewBag.CanManageFaqs = isOwner || isAdmin;
+        ViewBag.Faqs = await _context.ListingFaqs
+            .AsNoTracking()
+            .Where(f => f.ListingId == id)
+            .OrderByDescending(f => f.CreatedAt)
+            .ToListAsync();
         return View(listing);
     }
 
@@ -475,5 +486,101 @@ public class ListingsController : Controller
         await imageFile.CopyToAsync(stream);
 
         return $"/images/listings/{fileName}";
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> AddFaq(int listingId, string question, string answer)
+    {
+        var listing = await _context.Listings.FindAsync(listingId);
+        if (listing == null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageListingAsync(listing))
+        {
+            return Forbid();
+        }
+
+        var trimmedQuestion = question?.Trim() ?? string.Empty;
+        var trimmedAnswer = answer?.Trim() ?? string.Empty;
+
+        if (trimmedQuestion.Length < 3 || trimmedAnswer.Length < 2)
+        {
+            TempData["ErrorMessage"] = "Completează atât întrebarea, cât și răspunsul pentru FAQ.";
+            return RedirectToAction(nameof(Details), new { id = listingId });
+        }
+
+        _context.ListingFaqs.Add(new ListingFaq
+        {
+            ListingId = listingId,
+            Question = trimmedQuestion,
+            Answer = trimmedAnswer,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Întrebarea frecventă a fost adăugată.";
+        return RedirectToAction(nameof(Details), new { id = listingId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> DeleteFaq(int id)
+    {
+        var faq = await _context.ListingFaqs.FindAsync(id);
+        if (faq == null)
+        {
+            return NotFound();
+        }
+
+        var listing = await _context.Listings.FindAsync(faq.ListingId);
+        if (listing == null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageListingAsync(listing))
+        {
+            return Forbid();
+        }
+
+        var listingId = faq.ListingId;
+        _context.ListingFaqs.Remove(faq);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Întrebarea frecventă a fost ștearsă.";
+        return RedirectToAction(nameof(Details), new { id = listingId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AskAssistant(int listingId, string question)
+    {
+        var listing = await _context.Listings.FindAsync(listingId);
+        if (listing == null)
+        {
+            return NotFound();
+        }
+
+        var currentUserId = _userManager.GetUserId(User);
+        var isAdmin = User.IsInRole(SeedData.RoleAdmin);
+        var isOwner = !string.IsNullOrEmpty(currentUserId) && listing.SellerId == currentUserId;
+
+        if (listing.Status != ListingStatus.Approved && !isOwner && !isAdmin)
+        {
+            return Forbid();
+        }
+
+        if (string.IsNullOrWhiteSpace(question))
+        {
+            return Json(new { answer = "Te rugăm să introduci o întrebare." });
+        }
+
+        var answer = await _assistantService.AskAsync(listingId, question.Trim());
+        return Json(new { answer });
     }
 }
