@@ -48,7 +48,36 @@
                     <p><strong>Preț:</strong> @Model.Price.ToString("0.00") RON | <strong>Stoc:</strong> @Model.Stock</p>
                     <p><strong>Scor mediu:</strong> @(Model.AverageRating > 0 ? $"{Model.AverageRating} / 5" : "Încă nu are rating-uri")</p>
                     <p>@Model.Description</p>
-
+                    @if (Model.Status == ListingStatus.Approved)
+                    {
+                        <div class="my-3 d-flex gap-2 align-items-center">
+                            @if (User.Identity == null || !User.Identity.IsAuthenticated)
+                            {
+                                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path"
+                                   class="btn btn-primary btn-sm">Adaugă în coș</a>
+                                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path"
+                                   class="btn btn-outline-danger btn-sm">Adaugă la favorite</a>
+                            }
+                            else if (Model.SellerId != currentUserId)
+                            {
+                                if (Model.Stock > 0)
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" class="d-inline">
+                                        <input type="hidden" name="listingId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-primary btn-sm">Adaugă în coș</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Produsul nu mai este disponibil.</span>
+                                }
+                                <form asp-controller="Favorites" asp-action="Add" method="post" class="d-inline">
+                                    <input type="hidden" name="listingId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Adaugă la favorite</button>
+                                </form>
+                            }
+                        </div>
+                    }
                     @if (!string.IsNullOrWhiteSpace(Model.AdminFeedback))
                     {
                         <div class="alert alert-secondary py-2">
@@ -86,7 +115,7 @@
                         <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="row g-2">
                             @Html.AntiForgeryToken()
                             <div class="col-md-8">
-                                <input type="text" name="adminFeedback" value="@Model.AdminFeedback"
+                                <input type="text" name="adminFeedback"
                                        class="form-control form-control-sm"
                                        placeholder="Motivul respingerii / feedback..." />
                             </div>

@@ -1,0 +1,60 @@
+﻿@model IEnumerable<CampusMarket.Models.Favorite>
+@using CampusMarket.Models
+
+@{
+    ViewData["Title"] = "Favorite";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Favorite</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Nu ai anunțuri la favorite.</p>
+    }
+    else
+    {
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Produs</th>
+                    <th>Preț</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fav in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Listings" asp-action="Details" asp-route-id="@fav.ListingId">@fav.Listing?.Title</a>
+                        </td>
+                        <td>@fav.Listing?.Price.ToString("0.00") RON</td>
+                        <td class="d-flex gap-2">
+                            @if (fav.Listing != null && fav.Listing.Status == ListingStatus.Approved && fav.Listing.Stock > 0)
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="listingId" value="@fav.ListingId" />
+                                    <button type="submit" class="btn btn-sm btn-primary">Mută în coș</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-danger small">Produsul nu mai este disponibil.</span>
+                            }
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@fav.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Elimină</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
