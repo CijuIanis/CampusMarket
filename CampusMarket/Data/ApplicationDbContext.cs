@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Review> Reviews { get; set; }
     public DbSet<CartItem> CartItems { get; set; }
     public DbSet<Favorite> Favorites { get; set; }
+    public DbSet<ListingFaq> ListingFaqs { get; set; }
     public DbSet<Reservation> Reservations { get; set; }
     public DbSet<ReservationItem> ReservationItems { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
@@ -58,6 +59,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Favorite>()
             .HasIndex(f => new { f.UserId, f.ListingId })
             .IsUnique();
+
+        builder.Entity<ListingFaq>()
+            .HasOne(f => f.Listing)
+            .WithMany()
+            .HasForeignKey(f => f.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
 
     }
 }
